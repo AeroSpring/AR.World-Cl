@@ -17,7 +17,7 @@ sealed class ArBcSceneFetchResult {
  * этот слой), простым HttpURLConnection, по аналогии с ArbcGlbDownloader.
  */
 object ArBcRepository {
-    private const val BASE_URL = "https://autoknowledge.tech"
+    private const val BASE_URL = "https://services.ar-to-business.ru"
 
     suspend fun fetchScene(clientId: String): ArBcSceneFetchResult = withContext(Dispatchers.IO) {
         try {

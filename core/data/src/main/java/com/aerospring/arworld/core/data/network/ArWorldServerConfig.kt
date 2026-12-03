@@ -12,5 +12,5 @@ package com.aerospring.arworld.core.data.network
  * использует именно эту константу.
  */
 object ArWorldServerConfig {
-    const val BASE_URL = "https://autoknowledge.tech"
+    const val BASE_URL = "https://services.ar-to-business.ru"
 }

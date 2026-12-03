@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * Точка интереса (POI) — маркер в AR-пространстве.
- * Схема соответствует объекту из GET https://autoknowledge.tech/poi/objects
+ * Схема соответствует объекту из GET https://services.ar-to-business.ru/poi/objects
  * (те же поля, что были в прежнем poiDatabase.json, плюс блок маркировки `ad`).
  */
 @Serializable
