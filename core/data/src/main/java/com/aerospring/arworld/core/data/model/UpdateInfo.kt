@@ -2,7 +2,7 @@ package com.aerospring.arworld.core.data.model
 
 import kotlinx.serialization.Serializable
 
-/** Схема соответствует JSON на сервере: https://autoknowledge.tech/models/appVersion.json */
+/** Схема соответствует JSON на сервере: https://services.ar-to-business.ru/models/appVersion.json */
 @Serializable
 data class UpdateInfo(
     val versionCode: Int,

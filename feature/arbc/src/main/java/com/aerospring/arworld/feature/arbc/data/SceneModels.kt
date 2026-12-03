@@ -9,7 +9,7 @@ import kotlinx.serialization.ExperimentalSerializationApi
 
 /**
  * Root object for a client's AR.Визитки scene, served at
- * https://autoknowledge.tech/clients/{clientId}/scene.json
+ * https://services.ar-to-business.ru/clients/{clientId}/scene.json
  *
  * No GPS/geospatial data here on purpose — every model's [Vector3]
  * position is a metre offset from the runtime AR anchor that gets

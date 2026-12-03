@@ -14,7 +14,7 @@ import java.time.LocalDate
  * Только числа по дням — без данных о человеке и устройстве (так записано в офертах).
  * Повторный показ того же объекта в этой сессии приложения не считается.
  *
- * Отправка — POST https://autoknowledge.tech/ads/events. Если связи нет, счётчики
+ * Отправка — POST https://services.ar-to-business.ru/ads/events. Если связи нет, счётчики
  * остаются в памяти и уходят при следующей попытке.
  */
 class AdStatsReporter(private val section: String) {
@@ -93,7 +93,7 @@ class AdStatsReporter(private val section: String) {
     }
 
     companion object {
-        private const val EVENTS_URL = "https://autoknowledge.tech/ads/events"
+        private const val EVENTS_URL = "https://services.ar-to-business.ru/ads/events"
         private const val MAX_ITEMS = 500
         private val json = Json { encodeDefaults = true }
 

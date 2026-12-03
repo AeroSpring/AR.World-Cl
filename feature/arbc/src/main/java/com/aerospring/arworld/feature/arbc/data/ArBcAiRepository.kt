@@ -47,7 +47,7 @@ sealed class ArBcAiChatResult {
  *  сам последним) — без этого LLM отвечал бы на каждое сообщение "с чистого листа",
  *  не помня, что было сказано раньше в этом же разговоре. */
 object ArBcAiRepository {
-    private const val BASE_URL = "https://autoknowledge.tech"
+    private const val BASE_URL = "https://services.ar-to-business.ru"
 
     suspend fun chat(
         clientId: String,

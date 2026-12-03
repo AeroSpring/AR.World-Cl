@@ -50,7 +50,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * даже сторонний). Пользователь сам жмёт "открыть визитку" в разделе, наводит камеру —
  * только тогда распознаём код и переходим к сцене.
  *
- * QR кодирует полную ссылку https://autoknowledge.tech/v/{clientId} (та же, что открывает
+ * QR кодирует полную ссылку https://services.ar-to-business.ru/v/{clientId} (та же, что открывает
  * /v/{clientId} в браузере для пользователей без приложения) — extractClientId() достаёт
  * clientId из её хвоста и проверяет, что это действительно наш домен/формат, а не случайный
  * посторонний QR-код.
@@ -217,12 +217,13 @@ private fun buildScannerPreviewView(
     return previewView
 }
 
-/** Возвращает clientId только для наших ссылок вида https://autoknowledge.tech/v/{clientId};
+/** Возвращает clientId только для наших ссылок вида https://services.ar-to-business.ru/v/{clientId};
  *  для любого другого QR (посторонний сайт, товар, что угодно) возвращает null — сканер
  *  тогда просто просит навести на правильный код, вместо того чтобы на что попало реагировать. */
 private fun extractClientId(rawValue: String): String? {
     val uri = Uri.parse(rawValue) ?: return null
-    if (uri.host != "autoknowledge.tech") return null
+    // Previously printed QR codes supply only a client ID; requests use the current server.
+    if (uri.host !in setOf("services.ar-to-business.ru", "autoknowledge.tech")) return null
     val segments = uri.pathSegments ?: return null
     if (segments.size != 2 || segments[0] != "v") return null
     return segments[1].takeIf { it.isNotBlank() }
