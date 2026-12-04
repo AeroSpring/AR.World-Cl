@@ -29,7 +29,7 @@ private data class PoiObjectsResponse(
  * но сам SamplePoiRepository можно оставить в проекте как fallback для offline-отладки.
  */
 object RemotePoiRepository {
-    private const val POI_OBJECTS_URL = "https://autoknowledge.tech/poi/objects"
+    private const val POI_OBJECTS_URL = "https://services.ar-to-business.ru/poi/objects"
 
     private val json = Json {
         ignoreUnknownKeys = true

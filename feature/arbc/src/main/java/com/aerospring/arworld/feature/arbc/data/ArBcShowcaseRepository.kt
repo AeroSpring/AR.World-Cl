@@ -17,7 +17,7 @@ sealed class ArBcShowcaseFetchResult {
  * проекте пока нет общего HTTP-слоя для JSON-эндпоинтов).
  */
 object ArBcShowcaseRepository {
-    private const val BASE_URL = "https://autoknowledge.tech"
+    private const val BASE_URL = "https://services.ar-to-business.ru"
 
     suspend fun fetchShowcase(): ArBcShowcaseFetchResult = withContext(Dispatchers.IO) {
         try {

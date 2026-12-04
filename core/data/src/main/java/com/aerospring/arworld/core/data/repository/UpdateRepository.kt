@@ -14,7 +14,7 @@ sealed class UpdateCheckResult {
 }
 
 object UpdateRepository {
-    private const val VERSION_INFO_URL = "https://autoknowledge.tech/models/appVersion.json"
+    private const val VERSION_INFO_URL = "https://services.ar-to-business.ru/models/appVersion.json"
 
     private val json = Json {
         ignoreUnknownKeys = true
