@@ -37,15 +37,16 @@ internal sealed class FacadeChatResult {
 
 /** POST /facades/{id}/ai/chat — сервер ничего не хранит (ни вопрос, ни ответ). */
 internal object FacadeAiApi {
-    suspend fun chat(facadeId: String, message: String, history: List<FacadeChatTurn>): FacadeChatResult =
+    suspend fun chat(context: android.content.Context, facadeId: String, message: String, history: List<FacadeChatTurn>): FacadeChatResult =
         withContext(Dispatchers.IO) {
             val c = try {
-                URL("${ArWorldServerConfig.BASE_URL}/facades/${URLEncoder.encode(facadeId, "UTF-8")}/ai/chat")
+                URL("${ArWorldServerConfig.BASE_URL}/facades/${URLEncoder.encode(facadeId, "UTF-8")}/android/ai/chat")
                     .openConnection() as HttpURLConnection
             } catch (e: Exception) {
                 return@withContext FacadeChatResult.Error("Нет связи с сервером. Помощнику нужен интернет.")
             }
             try {
+                com.aerospring.arworld.core.data.network.AssistantConsent.authorize(context, c)
                 c.requestMethod = "POST"
                 c.doOutput = true
                 c.connectTimeout = 10_000

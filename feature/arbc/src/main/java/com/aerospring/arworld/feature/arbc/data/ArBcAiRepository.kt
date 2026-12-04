@@ -50,14 +50,16 @@ object ArBcAiRepository {
     private const val BASE_URL = "https://services.ar-to-business.ru"
 
     suspend fun chat(
+        context: android.content.Context,
         clientId: String,
         message: String,
         history: List<ArBcAiChatTurn> = emptyList()
     ): ArBcAiChatResult =
         withContext(Dispatchers.IO) {
             try {
-                val connection = URL("$BASE_URL/ai/$clientId/chat")
+                val connection = URL("$BASE_URL/ai/native/$clientId/chat")
                     .openConnection() as HttpURLConnection
+                com.aerospring.arworld.core.data.network.AssistantConsent.authorize(context, connection)
                 connection.requestMethod = "POST"
                 connection.doOutput = true
                 connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")

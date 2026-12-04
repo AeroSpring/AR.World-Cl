@@ -228,6 +228,7 @@ fun ArBcScreen(
                             coroutineScope.launch {
                                 when (
                                     val chatResult = ArBcAiRepository.chat(
+                                        context = context,
                                         clientId = clientId,
                                         message = text,
                                         history = historyBeforeThisMessage
@@ -336,8 +337,13 @@ fun ArBcScreen(
                                 when (interaction) {
                                     is Interaction.OpenUrl -> {
                                         try {
-                                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(interaction.url))
-                                            context.startActivity(intent)
+                                            val uri = Uri.parse(interaction.url)
+                                            if (uri.scheme == "https" && uri.host == "services.ar-to-business.ru" &&
+                                                uri.pathSegments == listOf("ai", clientId, "assistant")) {
+                                                chatDialogOpen = true
+                                            } else {
+                                                context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                                            }
                                         } catch (e: Exception) {
                                             Toast.makeText(
                                                 context,
