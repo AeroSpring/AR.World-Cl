@@ -1,6 +1,10 @@
 package com.aerospring.arworld.feature.arbc
 
+import android.Manifest
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.provider.Settings
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -10,6 +14,9 @@ import androidx.camera.mlkit.vision.MlKitAnalyzer
 import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +33,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +46,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
@@ -72,6 +84,28 @@ fun ArBcQrScanScreen(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    fun hasCameraPermission() =
+        ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+
+    var cameraGranted by remember { mutableStateOf(hasCameraPermission()) }
+    var requested by rememberSaveable { mutableStateOf(false) }
+    val requestCamera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        cameraGranted = it
+    }
+    LaunchedEffect(Unit) {
+        if (!hasCameraPermission() && !requested) {
+            requested = true
+            requestCamera.launch(Manifest.permission.CAMERA)
+        }
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) cameraGranted = hasCameraPermission()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     var hintText by remember { mutableStateOf("Наведите камеру на QR-код AR.Визитки") }
     // Обычный (не Compose-state) флаг — сканер может вызвать колбэк много раз подряд,
     // пока идёт переход на следующий экран; защищаемся от повторного onScanned().
@@ -149,33 +183,46 @@ fun ArBcQrScanScreen(
         }
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            AndroidView(
-                modifier = Modifier.fillMaxSize(),
-                factory = { ctx ->
-                    buildScannerPreviewView(ctx, lifecycleOwner) { rawValue ->
-                        if (alreadyScanned.get()) return@buildScannerPreviewView
-                        val clientId = extractClientId(rawValue)
-                        if (clientId != null) {
-                            if (alreadyScanned.compareAndSet(false, true)) {
-                                onScanned(clientId)
+            if (cameraGranted) {
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { ctx ->
+                        buildScannerPreviewView(ctx, lifecycleOwner) { rawValue ->
+                            if (alreadyScanned.get()) return@buildScannerPreviewView
+                            val clientId = extractClientId(rawValue)
+                            if (clientId != null) {
+                                if (alreadyScanned.compareAndSet(false, true)) {
+                                    onScanned(clientId)
+                                }
+                            } else {
+                                hintText = "Это не QR-код AR.Визитки — наведите на правильный"
                             }
-                        } else {
-                            hintText = "Это не QR-код AR.Визитки — наведите на правильный"
                         }
                     }
-                }
-            )
+                )
 
-            Text(
-                text = hintText,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(24.dp)
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
-                    .padding(12.dp)
-            )
+                Text(
+                    text = hintText,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(24.dp)
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
+                        .padding(12.dp)
+                )
+            } else {
+                Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("Для сканирования QR-кода нужен доступ к камере")
+                    Button(onClick = { requestCamera.launch(Manifest.permission.CAMERA) }) {
+                        Text("Разрешить камеру")
+                    }
+                    TextButton(onClick = {
+                        context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", context.packageName, null)))
+                    }) { Text("Настройки приложения") }
+                }
+            }
         }
     }
 }
