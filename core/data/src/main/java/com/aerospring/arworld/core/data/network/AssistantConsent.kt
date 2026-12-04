@@ -23,7 +23,7 @@ object AssistantConsent {
     }
 
     private fun request(method: String, key: String): Int {
-        val conn = URL("${ArWorldServerConfig.BASE_URL}/android/assistant/consent").openConnection() as HttpURLConnection
+        val conn = URL("${ArWorldServerConfig.BASE_URL}/ai/native/consent").openConnection() as HttpURLConnection
         return try {
             conn.instanceFollowRedirects = false
             conn.connectTimeout = 8000
