@@ -72,60 +72,63 @@ fun ArBcAiChatDialog(
     onMicClick: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        // Dialog создаёт СВОЁ отдельное окно — вставки клавиатуры (WindowInsets.ime)
-        // не доходят до него, пока окно само "подгоняет" контент под системные
-        // вставки. decorFitsSystemWindows = false отключает эту автоподгонку и
-        // отдаёт всю работу Compose — дальше imePadding() ниже сам считает нужный
-        // отступ. НЕ комбинировать с (устаревшим) SOFT_INPUT_ADJUST_RESIZE — тогда
-        // высота клавиатуры вычитается дважды, и контенту не остаётся места.
-        val view = LocalView.current
-        SideEffect {
-            val window = (view.parent as? DialogWindowProvider)?.window
-            window?.let { WindowCompat.setDecorFitsSystemWindows(it, false) }
-        }
+    com.aerospring.arworld.core.ui.AssistantConsentGate(onDismiss) { onRevoke ->
+        Dialog(
+            onDismissRequest = onDismiss,
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            // Dialog создаёт СВОЁ отдельное окно — вставки клавиатуры (WindowInsets.ime)
+            // не доходят до него, пока окно само "подгоняет" контент под системные
+            // вставки. decorFitsSystemWindows = false отключает эту автоподгонку и
+            // отдаёт всю работу Compose — дальше imePadding() ниже сам считает нужный
+            // отступ. НЕ комбинировать с (устаревшим) SOFT_INPUT_ADJUST_RESIZE — тогда
+            // высота клавиатуры вычитается дважды, и контенту не остаётся места.
+            val view = LocalView.current
+            SideEffect {
+                val window = (view.parent as? DialogWindowProvider)?.window
+                window?.let { WindowCompat.setDecorFitsSystemWindows(it, false) }
+            }
 
-        Surface(modifier = Modifier.fillMaxSize().imePadding()) {
-            Scaffold(
-                topBar = {
-                    TopAppBar(
-                        title = { Text("ИИ-помощник") },
-                        actions = {
-                            IconButton(onClick = onDismiss) {
-                                Icon(Icons.Filled.Close, contentDescription = "Закрыть")
+            Surface(modifier = Modifier.fillMaxSize().imePadding()) {
+                Scaffold(
+                    topBar = {
+                        TopAppBar(
+                            title = { Text("ИИ-помощник") },
+                            actions = {
+                                androidx.compose.material3.TextButton(onClick = onRevoke) { Text("Отозвать согласие") }
+                                IconButton(onClick = onDismiss) {
+                                    Icon(Icons.Filled.Close, contentDescription = "Закрыть")
+                                }
                             }
-                        }
-                    )
-                },
-                bottomBar = {
-                    ChatInputRow(
-                        isSending = isSending,
-                        isListening = isListening,
-                        onSendMessage = onSendMessage,
-                        onMicClick = onMicClick
-                    )
-                }
-            ) { innerPadding ->
-                val listState = rememberLazyListState()
-                LaunchedEffect(messages.size, isSending) {
-                    val lastIndex = messages.size - 1 + if (isSending) 1 else 0
-                    if (lastIndex >= 0) listState.animateScrollToItem(lastIndex)
-                }
+                        )
+                    },
+                    bottomBar = {
+                        ChatInputRow(
+                            isSending = isSending,
+                            isListening = isListening,
+                            onSendMessage = onSendMessage,
+                            onMicClick = onMicClick
+                        )
+                    }
+                ) { innerPadding ->
+                    val listState = rememberLazyListState()
+                    LaunchedEffect(messages.size, isSending) {
+                        val lastIndex = messages.size - 1 + if (isSending) 1 else 0
+                        if (lastIndex >= 0) listState.animateScrollToItem(lastIndex)
+                    }
 
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(messages) { turn -> ChatBubble(turn = turn) }
-                    if (isSending) {
-                        item { ThinkingBubble() }
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(messages) { turn -> ChatBubble(turn = turn) }
+                        if (isSending) {
+                            item { ThinkingBubble() }
+                        }
                     }
                 }
             }
