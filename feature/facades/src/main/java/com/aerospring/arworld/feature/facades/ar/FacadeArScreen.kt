@@ -463,7 +463,7 @@ private fun FacadeArContent(
     }
 
     fun perform(action: FacadeAction, target: StatTarget, modelActions: List<FacadeAction>) {
-        sheet = null
+        if (action !is FacadeAction.Ai) sheet = null
         when (action) {
             is FacadeAction.Detail -> {
                 val cardTarget = StatTarget(action.assetId, action.erid ?: scene?.erid)
@@ -533,7 +533,7 @@ private fun FacadeArContent(
         chatSending = true
         count(target, FacadeCounter.AI_QUESTION)
         scope.launch {
-            when (val r = FacadeAiApi.chat(pkg.facadeId, text, history)) {
+            when (val r = FacadeAiApi.chat(context, pkg.facadeId, text, history)) {
                 is FacadeChatResult.Ok -> chatItems += ChatItem("assistant", r.reply, r.action?.toFacadeAction())
                 is FacadeChatResult.Error -> chatItems += ChatItem("assistant", r.message, isError = true)
             }
@@ -768,7 +768,7 @@ private fun FacadeArContent(
                 otherActions = oc.others,
                 // Действия из карточки учитываются на карточке (её erid).
                 onAction = { a ->
-                    if (a is FacadeAction.Ai) { openCard = null; chatTarget = oc.target; chatOpen = true }
+                    if (a is FacadeAction.Ai) { chatTarget = oc.target; chatOpen = true }
                     else if (launchExternal(context, a)) a.counter()?.let { count(oc.target, it) }
                 },
                 onDismiss = { openCard = null }
