@@ -81,39 +81,42 @@ internal fun FacadeAiChatDialog(
     onAction: (FacadeAction) -> Unit,
     onDismiss: () -> Unit
 ) {
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        // Своё окно у Dialog: отдаём вставки клавиатуры Compose (imePadding), как в AR.Визитках.
-        val view = LocalView.current
-        SideEffect { (view.parent as? DialogWindowProvider)?.window?.let { WindowCompat.setDecorFitsSystemWindows(it, false) } }
+    com.aerospring.arworld.core.ui.AssistantConsentGate(onDismiss) { onRevoke ->
+        Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            // Своё окно у Dialog: отдаём вставки клавиатуры Compose (imePadding), как в AR.Визитках.
+            val view = LocalView.current
+            SideEffect { (view.parent as? DialogWindowProvider)?.window?.let { WindowCompat.setDecorFitsSystemWindows(it, false) } }
 
-        Surface(Modifier.fillMaxSize().imePadding()) {
-            Scaffold(
-                topBar = {
-                    TopAppBar(
-                        title = { Text(title) },
-                        actions = { IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = "Закрыть") } }
-                    )
-                },
-                bottomBar = { InputRow(sending, onSend) }
-            ) { inner ->
-                val listState = rememberLazyListState()
-                LaunchedEffect(items.size, sending) {
-                    val last = items.size - 1 + if (sending) 1 else 0
-                    if (last >= 0) listState.animateScrollToItem(last)
-                }
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize().padding(inner).padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    if (items.isEmpty()) item {
-                        Text(
-                            "Спросите о том, что видите на фасаде: что здесь, как работает, как связаться.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp
+            Surface(Modifier.fillMaxSize().imePadding()) {
+                Scaffold(
+                    topBar = {
+                        TopAppBar(
+                            title = { Text(title) },
+                            actions = { androidx.compose.material3.TextButton(onClick = onRevoke) { Text("Отозвать согласие") }
+                                IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = "Закрыть") } }
                         )
+                    },
+                    bottomBar = { InputRow(sending, onSend) }
+                ) { inner ->
+                    val listState = rememberLazyListState()
+                    LaunchedEffect(items.size, sending) {
+                        val last = items.size - 1 + if (sending) 1 else 0
+                        if (last >= 0) listState.animateScrollToItem(last)
                     }
-                    items(items) { Bubble(it, onAction) }
-                    if (sending) item { Thinking() }
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize().padding(inner).padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (items.isEmpty()) item {
+                            Text(
+                                "Спросите о том, что видите на фасаде: что здесь, как работает, как связаться.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp
+                            )
+                        }
+                        items(items) { Bubble(it, onAction) }
+                        if (sending) item { Thinking() }
+                    }
                 }
             }
         }
